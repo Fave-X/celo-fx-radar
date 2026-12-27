@@ -1,0 +1,22 @@
+{
+  "name": "celo-instant-borrow-bot",
+  "version": "2.0.0",
+  "description": "Zero-trading-cash instant borrow-and-repay bot on Celo Mainnet (watch-only by default, free pre-trade simulation, all-or-nothing smart contract safety).",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "ethers": "^6.13.0"
+  },
+  "devDependencies": {
+    "solc": "^0.8.28"
+  },
+  "scripts": {
+    "compile": "node scripts/compile.mjs",
+    "radar": "node bot.mjs --once",
+    "watch": "node bot.mjs",
+    "deploy": "node scripts/deploy.mjs",
+    "check": "node --check bot.mjs && node --check scripts/compile.mjs && node --check scripts/deploy.mjs"
+  }
+}

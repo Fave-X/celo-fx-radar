@@ -1,0 +1,7 @@
+.env
+node_modules/
+*.log
+*.jsonl
+!logs/profitable-hits.jsonl
+tmp-run-log.jsonl
+deployed.json

@@ -1,0 +1,66 @@
+name: Celo 24-7 Cloud Watcher
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+    inputs:
+      run_minutes:
+        description: 'Minutes to scan in this run (default 10)'
+        required: false
+        default: '10'
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: celo-cloud-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install runtime packages
+        run: npm ci --omit=dev --no-audit --no-fund
+
+      - name: Run watch-only Celo price scan window
+        env:
+          LIVE: '0'
+          SCAN_INTERVAL_MS: '6000'
+          LOG_FILE: 'tmp-run-log.jsonl'
+          RUN_MINUTES: ${{ inputs.run_minutes || '10' }}
+        run: node bot.mjs
+
+      - name: Update plain-English summary report
+        run: node scripts/update-cloud-summary.mjs tmp-run-log.jsonl
+
+      - name: Upload raw scan log artifact (14 days)
+        uses: actions/upload-artifact@v4
+        with:
+          name: celo-scans-${{ github.run_number }}
+          path: tmp-run-log.jsonl
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Save updated summary to repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add logs/watch-summary.json logs/LATEST-REPORT.md logs/profitable-hits.jsonl
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(watch): update Celo cloud watch summary [skip ci]"
+            git pull --rebase origin main
+            git push origin main
+          fi
