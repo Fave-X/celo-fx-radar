@@ -1,0 +1,33 @@
+{
+  "totalRuns": 1,
+  "totalScans": 9,
+  "firstScanAt": "2026-12-27T16:53:19.842Z",
+  "lastScanAt": "2026-12-27T16:54:17.595Z",
+  "profitableTextileScans": 0,
+  "profitableEurmScans": 0,
+  "bestTextile": {
+    "netProfitUsd": -0.0217,
+    "grossProfitUsd": -0.0173,
+    "pair": "wARS/USDT",
+    "route": "Borrow wARS -> Sell Textile",
+    "sliceUsd": 50,
+    "ts": "2026-12-27T16:53:19.842Z"
+  },
+  "bestEurm": {
+    "netProfitOn200Usd": -0.0223,
+    "grossGapPct": 0.301,
+    "buyVenue": "Ubeswap v2",
+    "sellVenue": "Uniswap v3",
+    "ts": "2026-12-27T16:53:19.842Z"
+  },
+  "recentWindows": [
+    {
+      "finishedAt": "2026-12-27T16:54:18.069Z",
+      "scans": 9,
+      "profitableHits": 0,
+      "bestTextileNetUsd": -0.0217,
+      "bestTextilePair": "wARS/USDT",
+      "bestEurmGapPct": 0.301
+    }
+  ]
+}
