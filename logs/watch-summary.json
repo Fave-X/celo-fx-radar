@@ -1,10 +1,10 @@
 {
-  "totalRuns": 2,
-  "totalScans": 89,
+  "totalRuns": 3,
+  "totalScans": 171,
   "firstScanAt": "2026-12-27T16:53:19.842Z",
-  "lastScanAt": "2026-12-27T21:24:17.504Z",
+  "lastScanAt": "2026-12-28T01:24:44.120Z",
   "profitableTextileScans": 0,
-  "profitableEurmScans": 0,
+  "profitableEurmScans": 82,
   "bestTextile": {
     "netProfitUsd": -0.0062,
     "grossProfitUsd": -0.0018,
@@ -14,13 +14,21 @@
     "ts": "2026-12-27T21:14:19.187Z"
   },
   "bestEurm": {
-    "netProfitOn200Usd": -0.0223,
-    "grossGapPct": 0.301,
+    "netProfitOn200Usd": 0.9197,
+    "grossGapPct": 0.772,
     "buyVenue": "Ubeswap v2",
     "sellVenue": "Uniswap v3",
-    "ts": "2026-12-27T16:53:19.842Z"
+    "ts": "2026-12-28T01:14:49.148Z"
   },
   "recentWindows": [
+    {
+      "finishedAt": "2026-12-28T01:24:47.428Z",
+      "scans": 82,
+      "profitableHits": 82,
+      "bestTextileNetUsd": -0.01,
+      "bestTextilePair": "cNGN/USDT",
+      "bestEurmGapPct": 0.772
+    },
     {
       "finishedAt": "2026-12-27T21:24:17.559Z",
       "scans": 80,
