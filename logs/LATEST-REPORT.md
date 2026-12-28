@@ -6,19 +6,20 @@
 
 | Metric | Value |
 | :--- | :--- |
-| Total scans completed | 171 |
-| Total cloud runs | 3 |
+| Total scans completed | 254 |
+| Total cloud runs | 4 |
 | First check (UTC) | 2026-12-27T16:53:19.842Z |
-| Latest check (UTC) | 2026-12-28T01:24:44.120Z |
-| Profitable Textile windows found | 0 |
-| Profitable EURm windows found | 82 |
-| Best Textile net profit seen so far | $-0.0062 (wARS/USDT, 2026-12-27T21:14:19.187Z) |
+| Latest check (UTC) | 2026-12-28T08:24:56.650Z |
+| Profitable Textile windows found | 1 |
+| Profitable EURm windows found | 165 |
+| Best Textile net profit seen so far | $0.0787 (cNGN/USDT, 2026-12-28T08:15:07.225Z) |
 | Best EURm gap seen so far | 0.772% gap / $0.9197 on $200 (2026-12-28T01:14:49.148Z) |
 
 ## Recent Cloud Runs
 
 | Finished (UTC) | Scans | Profitable Hits | Best Textile Net | Best EURm Gap |
 | :--- | :-: | :-: | :--- | :--- |
+| 2026-12-28T08:24:58.309Z | 83 | 84 | $0.0787 (cNGN/USDT) | 0.398% |
 | 2026-12-28T01:24:47.428Z | 82 | 82 | $-0.0100 (cNGN/USDT) | 0.772% |
 | 2026-12-27T21:24:17.559Z | 80 | 0 | $-0.0062 (wARS/USDT) | 0.189% |
 | 2026-12-27T16:54:18.069Z | 9 | 0 | $-0.0217 (wARS/USDT) | 0.301% |
@@ -27,13 +28,13 @@
 
 | Time (UTC) | Source | Pair | Route | Est. Net Profit |
 | :--- | :--- | :--- | :--- | :--- |
-| 2026-12-28T01:24:44.120Z | EURm DEX | EURm/USDm | Buy Ubeswap v2 / Sell Uniswap v3 (0.772%) | $0.9197 |
-| 2026-12-28T01:24:36.845Z | EURm DEX | EURm/USDm | Buy Ubeswap v2 / Sell Uniswap v3 (0.772%) | $0.9197 |
-| 2026-12-28T01:24:29.325Z | EURm DEX | EURm/USDm | Buy Ubeswap v2 / Sell Uniswap v3 (0.772%) | $0.9197 |
-| 2026-12-28T01:24:21.871Z | EURm DEX | EURm/USDm | Buy Ubeswap v2 / Sell Uniswap v3 (0.772%) | $0.9197 |
-| 2026-12-28T01:24:14.817Z | EURm DEX | EURm/USDm | Buy Ubeswap v2 / Sell Uniswap v3 (0.772%) | $0.9197 |
-| 2026-12-28T01:24:07.811Z | EURm DEX | EURm/USDm | Buy Ubeswap v2 / Sell Uniswap v3 (0.772%) | $0.9197 |
-| 2026-12-28T01:24:00.781Z | EURm DEX | EURm/USDm | Buy Ubeswap v2 / Sell Uniswap v3 (0.772%) | $0.9197 |
-| 2026-12-28T01:23:53.683Z | EURm DEX | EURm/USDm | Buy Ubeswap v2 / Sell Uniswap v3 (0.772%) | $0.9197 |
-| 2026-12-28T01:23:46.514Z | EURm DEX | EURm/USDm | Buy Ubeswap v2 / Sell Uniswap v3 (0.772%) | $0.9197 |
-| 2026-12-28T01:23:39.371Z | EURm DEX | EURm/USDm | Buy Ubeswap v2 / Sell Uniswap v3 (0.772%) | $0.9197 |
+| 2026-12-28T08:24:56.650Z | EURm DEX | EURm/USDm | Buy Ubeswap v2 / Sell Uniswap v3 (0.398%) | $0.1725 |
+| 2026-12-28T08:24:49.385Z | EURm DEX | EURm/USDm | Buy Ubeswap v2 / Sell Uniswap v3 (0.398%) | $0.1725 |
+| 2026-12-28T08:24:41.918Z | EURm DEX | EURm/USDm | Buy Ubeswap v2 / Sell Uniswap v3 (0.398%) | $0.1725 |
+| 2026-12-28T08:24:34.695Z | EURm DEX | EURm/USDm | Buy Ubeswap v2 / Sell Uniswap v3 (0.398%) | $0.1725 |
+| 2026-12-28T08:24:27.488Z | EURm DEX | EURm/USDm | Buy Ubeswap v2 / Sell Uniswap v3 (0.398%) | $0.1725 |
+| 2026-12-28T08:24:20.401Z | EURm DEX | EURm/USDm | Buy Ubeswap v2 / Sell Uniswap v3 (0.398%) | $0.1725 |
+| 2026-12-28T08:24:13.151Z | EURm DEX | EURm/USDm | Buy Ubeswap v2 / Sell Uniswap v3 (0.398%) | $0.1725 |
+| 2026-12-28T08:24:06.008Z | EURm DEX | EURm/USDm | Buy Ubeswap v2 / Sell Uniswap v3 (0.398%) | $0.1725 |
+| 2026-12-28T08:23:58.669Z | EURm DEX | EURm/USDm | Buy Ubeswap v2 / Sell Uniswap v3 (0.398%) | $0.1725 |
+| 2026-12-28T08:23:51.436Z | EURm DEX | EURm/USDm | Buy Ubeswap v2 / Sell Uniswap v3 (0.398%) | $0.1725 |

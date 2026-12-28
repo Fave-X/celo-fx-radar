@@ -1,17 +1,17 @@
 {
-  "totalRuns": 3,
-  "totalScans": 171,
+  "totalRuns": 4,
+  "totalScans": 254,
   "firstScanAt": "2026-12-27T16:53:19.842Z",
-  "lastScanAt": "2026-12-28T01:24:44.120Z",
-  "profitableTextileScans": 0,
-  "profitableEurmScans": 82,
+  "lastScanAt": "2026-12-28T08:24:56.650Z",
+  "profitableTextileScans": 1,
+  "profitableEurmScans": 165,
   "bestTextile": {
-    "netProfitUsd": -0.0062,
-    "grossProfitUsd": -0.0018,
-    "pair": "wARS/USDT",
-    "route": "Borrow USDT -> Buy wARS on Textile",
-    "sliceUsd": 50,
-    "ts": "2026-12-27T21:14:19.187Z"
+    "netProfitUsd": 0.0787,
+    "grossProfitUsd": 0.0829,
+    "pair": "cNGN/USDT",
+    "route": "Borrow cNGN -> Sell Textile",
+    "sliceUsd": 200,
+    "ts": "2026-12-28T08:15:07.225Z"
   },
   "bestEurm": {
     "netProfitOn200Usd": 0.9197,
@@ -21,6 +21,14 @@
     "ts": "2026-12-28T01:14:49.148Z"
   },
   "recentWindows": [
+    {
+      "finishedAt": "2026-12-28T08:24:58.309Z",
+      "scans": 83,
+      "profitableHits": 84,
+      "bestTextileNetUsd": 0.0787,
+      "bestTextilePair": "cNGN/USDT",
+      "bestEurmGapPct": 0.398
+    },
     {
       "finishedAt": "2026-12-28T01:24:47.428Z",
       "scans": 82,
