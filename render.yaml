@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: celo-fx-radar
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --omit=dev --no-audit --no-fund
+    startCommand: node server.mjs
+    healthCheckPath: /health
+    envVars:
+      - key: LIVE
+        value: "0"
+      - key: SCAN_INTERVAL_MS
+        value: "16000"
+      - key: MIN_NET_PROFIT_USD
+        value: "0.015"

@@ -38,7 +38,7 @@ jobs:
       - name: Run watch-only Celo price scan window
         env:
           LIVE: '0'
-          SCAN_INTERVAL_MS: '6000'
+          SCAN_INTERVAL_MS: '16000'
           LOG_FILE: 'tmp-run-log.jsonl'
           RUN_MINUTES: ${{ inputs.run_minutes || '10' }}
         run: node bot.mjs

@@ -30,9 +30,9 @@ await loadEnv();
 
 const CHAIN_ID = 42220;
 const RPC_URL = process.env.CELO_RPC_URL || 'https://forno.celo.org';
-const LIVE = process.env.LIVE === '1';
-const MIN_NET_PROFIT_USD = Number(process.env.MIN_NET_PROFIT_USD || 0.015);
-const SCAN_INTERVAL_MS = Math.max(2500, Number(process.env.SCAN_INTERVAL_MS || 3000));
+export const LIVE = process.env.LIVE === '1';
+export const MIN_NET_PROFIT_USD = Number(process.env.MIN_NET_PROFIT_USD || 0.015);
+export const SCAN_INTERVAL_MS = Math.max(15000, Number(process.env.SCAN_INTERVAL_MS || 16000));
 const FLASH_GAS_UNITS = 420000;
 const TEXTILE_API = 'https://api.textilecredit.com';
 
@@ -43,14 +43,11 @@ const CONTRACTS = {
   usdt: '0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e',
   reactor: '0xa9AA0a64769cBed4d3B1Ceb4Df01CdE915C235b3',
   quoterV2: '0x82825d0554fA07f7FC52Ab63c961F330fdEFa8E8',
-  eurm: '0xD8763CBa276a3738E6DE85b4b3bF5FDed6D6cA73',
-  usdm: '0x765DE816845861e75A25fCA122bb6898B8B1282a',
-  sushiEurmUsdmV2: '0x0b655E7D966CB27998af94AA5719ab7BFe07D3b3',
-  ubeswapEurmUsdmV2: '0xC2Fd7BD1C2A86b57F8dA0837D32AA9ca86Cc1d6b',
-  uniEurmUsdmV3: '0x1c8DafD358d308b880F71eDB5170B010b106Ca60',
 };
 
-const TEXTILE_CORRIDORS = [
+// Every corridor below uses live Uniswap v3 exact QuoterV2 simulation + live Textile RFQ preview.
+// Zero headline/spot-price shortcuts! Paced to stay comfortably under Textile's 30 req/min limit.
+export const TEXTILE_CORRIDORS = [
   {
     pair: 'cNGN/USDT',
     token: '0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f',
@@ -58,7 +55,7 @@ const TEXTILE_CORRIDORS = [
     pool: '0x6519d56Eb0A69FC0338657784c783B169b8f7d32',
     fee: 100,
     token0IsUsdt: true,
-    slicesUsd: [50, 100, 200],
+    routes: [1, 2],
   },
   {
     pair: 'wARS/USDT',
@@ -67,21 +64,36 @@ const TEXTILE_CORRIDORS = [
     pool: '0x5D8ef8B839be522b9E3d60a51EDB5837CD0b2391',
     fee: 100,
     token0IsUsdt: false,
-    slicesUsd: [50, 100, 200],
+    routes: [1, 2],
+  },
+  {
+    pair: 'CELO/USDT',
+    token: '0x471EcE3750Da237f93B8E339c536989b8978a438',
+    decimals: 18,
+    pool: '0x6cde5f5a192fbf3fd84df983aa6dc30dbd9f8fac',
+    fee: 100,
+    token0IsUsdt: false,
+    routes: [1, 2],
+  },
+  {
+    pair: 'USDC/USDT',
+    token: '0xcebA9300f2b948710d2653dD7B07f33A8B32118C',
+    decimals: 6,
+    pool: '0x1a810e0b6c2dd5629afa2f0c898b9512c6f78846',
+    fee: 100,
+    token0IsUsdt: true,
+    routes: [1], // Verified live: Textile currently quotes USDC -> USDT on Celo (not reverse).
   },
 ];
+
+// All 4 real cloud hits happened on $200 slices; rotate so $200 runs most cycles plus $100 and $50 checks.
+const SLICE_ROTATION_USD = [200, 100, 200, 50];
+let cycleIndex = 0;
+let lastRateRemaining = null;
 
 const QUOTER_ABI = [
   'function quoteExactInputSingle((address tokenIn,address tokenOut,uint256 amountIn,uint24 fee,uint160 sqrtPriceLimitX96) params) view returns (uint256 amountOut,uint160 sqrtPriceX96After,uint32 initializedTicksCrossed,uint256 gasEstimate)',
   'function quoteExactOutputSingle((address tokenIn,address tokenOut,uint256 amount,uint24 fee,uint160 sqrtPriceLimitX96) params) view returns (uint256 amountIn,uint160 sqrtPriceX96After,uint32 initializedTicksCrossed,uint256 gasEstimate)',
-];
-
-const V2_PAIR_ABI = [
-  'function getReserves() view returns (uint112 reserve0, uint112 reserve1, uint32 blockTimestampLast)',
-];
-
-const V3_POOL_ABI = [
-  'function slot0() view returns (uint160 sqrtPriceX96, int24 tick, uint16 observationIndex, uint16 observationCardinality, uint16 observationCardinalityNext, uint8 feeProtocol, bool unlocked)',
 ];
 
 const FLASH_ABI = [
@@ -127,6 +139,7 @@ async function getCeloUsd() {
 }
 
 async function textilePreview(sellToken, buyToken, sellAmountRaw) {
+  await sleep(250); // gentle pacing to avoid HTTP 429 bursts (limit is 30 req/min per IP)
   const res = await fetch(`${TEXTILE_API}/v2/rfq/preview`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -138,6 +151,8 @@ async function textilePreview(sellToken, buyToken, sellAmountRaw) {
     }),
     signal: AbortSignal.timeout(8000),
   });
+  const rem = res.headers.get('x-ratelimit-remaining');
+  if (rem !== null && Number.isFinite(Number(rem))) lastRateRemaining = Number(rem);
   if (!res.ok) return null;
   const json = await res.json();
   return json?.data || json;
@@ -190,18 +205,13 @@ async function textileRequestQuote(sellToken, buyToken, sellAmountRaw) {
   return r.body?.data || r.body;
 }
 
-async function checkTextileCorridor(corridor, gasCostUsd) {
+async function checkTextileCorridor(corridor, sliceUsd, gasCostUsd) {
   const candidates = [];
+  const baseSymbol = corridor.pair.split('/')[0];
+  const usdtInRaw = BigInt(sliceUsd) * 1_000_000n;
 
-  for (const sliceUsd of corridor.slicesUsd) {
-    const usdtInRaw = BigInt(sliceUsd) * 1_000_000n;
-
-    // Direction A: Borrow USDT from Uniswap (repay token), sell USDT on Textile -> receive token?
-    // Wait: our contract borrows borrowToken, sells on Textile for repayToken, and repays pool in repayToken!
-    // Route 1: Borrow `token` from Uniswap -> sell `token` on Textile for USDT -> repay Uniswap in USDT.
-    // Route 2: Borrow `USDT` from Uniswap -> sell `USDT` on Textile for `token` -> repay Uniswap in `token`.
-
-    // --- Check Route 1: Borrow token from Uni, sell on Textile for USDT ---
+  // Route 1: Borrow `token` from Uniswap -> sell `token` on Textile for USDT -> repay Uniswap in USDT.
+  if (corridor.routes.includes(1)) {
     try {
       const qOut = await quoter.quoteExactInputSingle.staticCall({
         tokenIn: CONTRACTS.usdt,
@@ -213,7 +223,6 @@ async function checkTextileCorridor(corridor, gasCostUsd) {
       const borrowTokenRaw = qOut[0];
       const gasEstUni = Number(qOut[3]);
       if (borrowTokenRaw > 0n && gasEstUni < 800000) {
-        // Exact USDT owed to Uniswap to withdraw borrowTokenRaw cleanly:
         const qExact = await quoter.quoteExactOutputSingle.staticCall({
           tokenIn: CONTRACTS.usdt,
           tokenOut: corridor.token,
@@ -229,7 +238,7 @@ async function checkTextileCorridor(corridor, gasCostUsd) {
           const netProfitUsd = grossProfitUsd - gasCostUsd;
           candidates.push({
             pair: corridor.pair,
-            route: `Borrow ${corridor.pair.split('/')[0]} -> Sell Textile`,
+            route: `Borrow ${baseSymbol} -> Sell Textile`,
             sliceUsd,
             borrowToken: corridor.token,
             repayToken: CONTRACTS.usdt,
@@ -237,7 +246,6 @@ async function checkTextileCorridor(corridor, gasCostUsd) {
             borrowAmountRaw: borrowTokenRaw,
             owedRaw: owedUsdtRaw,
             textileOutRaw: textileOutUsdtRaw,
-            // If token0 is USDT, borrowing token1 (local) -> zeroForOne = true.
             zeroForOne: corridor.token0IsUsdt,
             pool: corridor.pool,
             grossProfitUsd,
@@ -247,13 +255,14 @@ async function checkTextileCorridor(corridor, gasCostUsd) {
         }
       }
     } catch {}
+  }
 
-    // --- Check Route 2: Borrow USDT from Uni, buy token on Textile -> repay pool in token ---
+  // Route 2: Borrow USDT from Uniswap -> buy `token` on Textile -> repay Uniswap in `token`.
+  if (corridor.routes.includes(2)) {
     try {
       const preview = await textilePreview(CONTRACTS.usdt, corridor.token, usdtInRaw);
       if (preview?.status === 'preview' && preview?.buyAmount) {
         const textileOutTokenRaw = BigInt(preview.buyAmount);
-        // How many tokens must we repay Uniswap to borrow exactly usdtInRaw?
         const qExact = await quoter.quoteExactOutputSingle.staticCall({
           tokenIn: corridor.token,
           tokenOut: CONTRACTS.usdt,
@@ -271,7 +280,7 @@ async function checkTextileCorridor(corridor, gasCostUsd) {
           const netProfitUsd = grossProfitUsd - gasCostUsd;
           candidates.push({
             pair: corridor.pair,
-            route: `Borrow USDT -> Buy ${corridor.pair.split('/')[0]} on Textile`,
+            route: `Borrow USDT -> Buy ${baseSymbol} on Textile`,
             sliceUsd,
             borrowToken: CONTRACTS.usdt,
             repayToken: corridor.token,
@@ -279,7 +288,6 @@ async function checkTextileCorridor(corridor, gasCostUsd) {
             borrowAmountRaw: usdtInRaw,
             owedRaw: owedTokenRaw,
             textileOutRaw: textileOutTokenRaw,
-            // If token0 is USDT, borrowing token0 (USDT) -> zeroForOne = false.
             zeroForOne: !corridor.token0IsUsdt,
             pool: corridor.pool,
             grossProfitUsd,
@@ -292,50 +300,6 @@ async function checkTextileCorridor(corridor, gasCostUsd) {
   }
 
   return candidates.sort((a, b) => b.netProfitUsd - a.netProfitUsd);
-}
-
-async function checkEurmMultiDex(gasCostUsd) {
-  const sushi = new ethers.Contract(CONTRACTS.sushiEurmUsdmV2, V2_PAIR_ABI, provider);
-  const ube = new ethers.Contract(CONTRACTS.ubeswapEurmUsdmV2, V2_PAIR_ABI, provider);
-  const uni = new ethers.Contract(CONTRACTS.uniEurmUsdmV3, V3_POOL_ABI, provider);
-
-  const [sushiRes, ubeRes, uniSlot0] = await Promise.all([
-    sushi.getReserves(),
-    ube.getReserves(),
-    uni.slot0(),
-  ]);
-
-  // All three EURm/USDm pools have token0 = USDm (18 dec), token1 = EURm (18 dec)
-  const sushiPriceEurmPerUsdm = Number(sushiRes[1]) / Number(sushiRes[0]);
-  const ubePriceEurmPerUsdm = Number(ubeRes[1]) / Number(ubeRes[0]);
-  const uniSqrt = Number(uniSlot0[0]) / 2 ** 96;
-  const uniPriceEurmPerUsdm = uniSqrt * uniSqrt;
-
-  const venues = [
-    { name: 'SushiSwap v2', price: sushiPriceEurmPerUsdm, feePct: 0.30 },
-    { name: 'Ubeswap v2', price: ubePriceEurmPerUsdm, feePct: 0.30 },
-    { name: 'Uniswap v3', price: uniPriceEurmPerUsdm, feePct: 0.01 },
-  ].sort((a, b) => a.price - b.price);
-
-  const buyLow = venues[0];   // fewest EURm per USDm -> EURm is dearest here (sell EURm here!)
-  const buyHigh = venues[2];  // most EURm per USDm -> EURm is cheapest here (buy EURm here!)
-  const grossGapPct = ((buyHigh.price - buyLow.price) / buyLow.price) * 100;
-  const combinedFeePct = buyLow.feePct + buyHigh.feePct;
-  const testTradeUsd = 200;
-  const netProfitUsd = ((grossGapPct - combinedFeePct) / 100) * testTradeUsd - gasCostUsd;
-
-  return {
-    pair: 'EURm/USDm',
-    buyVenue: buyHigh.name,
-    sellVenue: buyLow.name,
-    uniRate: Number(uniPriceEurmPerUsdm.toFixed(5)),
-    sushiRate: Number(sushiPriceEurmPerUsdm.toFixed(5)),
-    ubeRate: Number(ubePriceEurmPerUsdm.toFixed(5)),
-    grossGapPct: Number(grossGapPct.toFixed(3)),
-    combinedFeePct: Number(combinedFeePct.toFixed(2)),
-    netProfitOn200Usd: Number(netProfitUsd.toFixed(4)),
-    status: netProfitUsd > 0 ? 'PROFITABLE' : 'WAIT',
-  };
 }
 
 async function tryExecuteLive(opp, gasCostUsd) {
@@ -354,7 +318,6 @@ async function tryExecuteLive(opp, gasCostUsd) {
 
   const sqrtLimit = opp.zeroForOne ? MIN_SQRT_RATIO_PLUS_ONE : MAX_SQRT_RATIO_MINUS_ONE;
 
-  // 100% FREE pre-trade practice check on Celo — spends $0.00 if it would fail or lose money!
   try {
     await flashContract.executeTextileFlashArb.staticCall(
       opp.pool,
@@ -396,54 +359,56 @@ async function tryExecuteLive(opp, gasCostUsd) {
   }
 }
 
-async function runCycle() {
+export async function runCycle({ writeLog = !once, printTable = true } = {}) {
   const [feeData, celoUsd] = await Promise.all([provider.getFeeData(), getCeloUsd()]);
   const gasPrice = feeData.gasPrice || ethers.parseUnits('200', 'gwei');
+  const gasGwei = Number(ethers.formatUnits(gasPrice, 'gwei'));
   const gasCostUsd = Number(ethers.formatEther(gasPrice * BigInt(FLASH_GAS_UNITS))) * celoUsd;
 
-  const [corridorResults, eurmCheck] = await Promise.all([
-    Promise.all(TEXTILE_CORRIDORS.map((c) => checkTextileCorridor(c, gasCostUsd))),
-    checkEurmMultiDex(gasCostUsd).catch(() => null),
-  ]);
+  const sliceUsd = SLICE_ROTATION_USD[cycleIndex % SLICE_ROTATION_USD.length];
+  cycleIndex += 1;
 
-  const bestPerCorridor = corridorResults.map((arr) => arr[0]).filter(Boolean);
-  const ts = new Date().toISOString();
-
-  console.log(`\n=== Celo Instant Borrow-and-Repay Bot (${LIVE ? 'LIVE MODE' : 'WATCH-ONLY $0 MODE'}) | ${ts} ===`);
-  console.log(
-    `CELO: $${celoUsd.toFixed(4)} | Gas: ${Number(ethers.formatUnits(gasPrice, 'gwei')).toFixed(2)} gwei | ` +
-    `Est. 1 borrow-and-repay fee: $${gasCostUsd.toFixed(5)} ($1 buys ~${Math.floor(1 / gasCostUsd)} tries)`
-  );
-
-  console.log('\nHunting Ground A — Textile <-> Uniswap v3 (Exact Executable Quotes):');
-  console.table(
-    bestPerCorridor.map((o) => ({
-      Pair: o.pair,
-      Slice: `$${o.sliceUsd}`,
-      Route: o.route,
-      'Gross $': `$${o.grossProfitUsd.toFixed(4)}`,
-      'Net $': `$${o.netProfitUsd.toFixed(4)}`,
-      Status: o.status,
-    }))
-  );
-
-  if (eurmCheck) {
-    console.log('Hunting Ground B — Celo Multi-DEX EURm/USDm (After True Pool Fees):');
-    console.table([
-      {
-        Pair: eurmCheck.pair,
-        BuyOn: eurmCheck.buyVenue,
-        SellOn: eurmCheck.sellVenue,
-        Gap: `${eurmCheck.grossGapPct.toFixed(3)}%`,
-        Fees: `${eurmCheck.combinedFeePct.toFixed(2)}%`,
-        'Net $200': `$${eurmCheck.netProfitOn200Usd.toFixed(4)}`,
-        Status: eurmCheck.status,
-      },
-    ]);
+  // Run sequentially (7 Textile previews total) so we stay safely under Textile's 30 req/min limit.
+  const corridorResults = [];
+  for (const corridor of TEXTILE_CORRIDORS) {
+    corridorResults.push(await checkTextileCorridor(corridor, sliceUsd, gasCostUsd));
   }
 
-  for (const opp of bestPerCorridor) {
-    if (opp.status === 'PROFITABLE' && LIVE) {
+  const bestPerCorridor = corridorResults
+    .map((arr) => arr[0])
+    .filter(Boolean)
+    .map((o) => ({
+      ...o,
+      grossProfitUsd: Number(o.grossProfitUsd.toFixed(4)),
+      netProfitUsd: Number(o.netProfitUsd.toFixed(4)),
+    }));
+  const profitableOpps = corridorResults
+    .flat()
+    .filter((o) => o.status === 'PROFITABLE')
+    .sort((a, b) => b.netProfitUsd - a.netProfitUsd);
+  const ts = new Date().toISOString();
+
+  if (printTable) {
+    console.log(`\n=== Celo Instant Borrow-and-Repay Bot (${LIVE ? 'LIVE MODE' : 'WATCH-ONLY $0 MODE'}) | ${ts} ===`);
+    console.log(
+      `CELO: $${celoUsd.toFixed(4)} | Gas: ${gasGwei.toFixed(2)} gwei | ` +
+      `Est. 1 borrow-and-repay fee: $${gasCostUsd.toFixed(5)} ($1 buys ~${Math.floor(1 / gasCostUsd)} tries)`
+    );
+    console.log('\nAll 4 Deep Celo Corridors — Textile <-> Uniswap v3 (Exact Executable Quotes):');
+    console.table(
+      bestPerCorridor.map((o) => ({
+        Pair: o.pair,
+        Slice: `$${o.sliceUsd}`,
+        Route: o.route,
+        'Gross $': `$${o.grossProfitUsd.toFixed(4)}`,
+        'Net $': `$${o.netProfitUsd.toFixed(4)}`,
+        Status: o.status,
+      }))
+    );
+  }
+
+  for (const opp of profitableOpps) {
+    if (LIVE) {
       try {
         await tryExecuteLive(opp, gasCostUsd);
       } catch (err) {
@@ -452,58 +417,80 @@ async function runCycle() {
     }
   }
 
-  if (!once) {
+  const compactBest = bestPerCorridor.map((o) => ({
+    pair: o.pair,
+    route: o.route,
+    sliceUsd: o.sliceUsd,
+    grossProfitUsd: o.grossProfitUsd,
+    netProfitUsd: o.netProfitUsd,
+    status: o.status,
+  }));
+
+  if (writeLog) {
     await appendFile(
       LOG_FILE,
       JSON.stringify({
         ts,
         gasCostUsd: Number(gasCostUsd.toFixed(6)),
-        textileBest: bestPerCorridor.map((o) => ({
-          pair: o.pair,
-          route: o.route,
-          sliceUsd: o.sliceUsd,
-          grossProfitUsd: Number(o.grossProfitUsd.toFixed(4)),
-          netProfitUsd: Number(o.netProfitUsd.toFixed(4)),
-          status: o.status,
-        })),
-        eurmCheck,
+        textileBest: compactBest,
       }) + '\n',
       'utf8'
     );
   }
+
+  return {
+    ts,
+    celoUsd: Number(celoUsd.toFixed(5)),
+    gasGwei: Number(gasGwei.toFixed(2)),
+    gasCostUsd: Number(gasCostUsd.toFixed(6)),
+    sliceUsd,
+    rateLimitRemaining: lastRateRemaining,
+    bestPerCorridor: compactBest,
+    profitableOpps: profitableOpps.map((o) => ({
+      pair: o.pair,
+      route: o.route,
+      sliceUsd: o.sliceUsd,
+      grossProfitUsd: Number(o.grossProfitUsd.toFixed(4)),
+      netProfitUsd: Number(o.netProfitUsd.toFixed(4)),
+      status: o.status,
+    })),
+  };
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
-if (once) {
-  await runCycle();
-} else if (RUN_MINUTES > 0) {
-  const startedAt = Date.now();
-  const stopAt = startedAt + RUN_MINUTES * 60 * 1000;
-  let cycles = 0;
-  console.log(`Cloud watch window started: ${RUN_MINUTES} min, every ${SCAN_INTERVAL_MS / 1000}s (logging to ${LOG_FILE}).`);
-  while (Date.now() < stopAt) {
-    try {
-      await runCycle();
-      cycles += 1;
-    } catch (err) {
-      console.error(`Scan error: ${err.message}`);
+if (isMain) {
+  if (once) {
+    await runCycle();
+  } else if (RUN_MINUTES > 0) {
+    const startedAt = Date.now();
+    const stopAt = startedAt + RUN_MINUTES * 60 * 1000;
+    let cycles = 0;
+    console.log(`Cloud watch window started: ${RUN_MINUTES} min, every ${SCAN_INTERVAL_MS / 1000}s (logging to ${LOG_FILE}).`);
+    while (Date.now() < stopAt) {
+      try {
+        await runCycle();
+        cycles += 1;
+      } catch (err) {
+        console.error(`Scan error: ${err.message}`);
+      }
+      const remaining = stopAt - Date.now();
+      if (remaining <= 0) break;
+      await sleep(Math.min(SCAN_INTERVAL_MS, remaining));
     }
-    const remaining = stopAt - Date.now();
-    if (remaining <= 0) break;
-    await sleep(Math.min(SCAN_INTERVAL_MS, remaining));
-  }
-  console.log(`Cloud watch window finished cleanly: ${cycles} scans completed.`);
-  process.exit(0);
-} else {
-  await runCycle();
-  console.log(`\nWatching every ${SCAN_INTERVAL_MS / 1000}s (logging to ${LOG_FILE}). Press Ctrl+C to stop.`);
-  while (true) {
-    await sleep(SCAN_INTERVAL_MS);
-    try {
-      await runCycle();
-    } catch (err) {
-      console.error(`Scan error: ${err.message}`);
+    console.log(`Cloud watch window finished cleanly: ${cycles} scans completed.`);
+    process.exit(0);
+  } else {
+    await runCycle();
+    console.log(`\nWatching every ${SCAN_INTERVAL_MS / 1000}s (logging to ${LOG_FILE}). Press Ctrl+C to stop.`);
+    while (true) {
+      await sleep(SCAN_INTERVAL_MS);
+      try {
+        await runCycle();
+      } catch (err) {
+        console.error(`Scan error: ${err.message}`);
+      }
     }
   }
 }

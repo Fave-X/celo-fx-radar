@@ -13,10 +13,11 @@
     "solc": "^0.8.28"
   },
   "scripts": {
+    "start": "node server.mjs",
     "compile": "node scripts/compile.mjs",
     "radar": "node bot.mjs --once",
     "watch": "node bot.mjs",
     "deploy": "node scripts/deploy.mjs",
-    "check": "node --check bot.mjs && node --check scripts/compile.mjs && node --check scripts/deploy.mjs"
+    "check": "node --check bot.mjs && node --check server.mjs && node --check scripts/compile.mjs && node --check scripts/deploy.mjs && node --check scripts/update-cloud-summary.mjs"
   }
 }
