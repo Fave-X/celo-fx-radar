@@ -1,18 +1,25 @@
 {
-  "totalRuns": 11,
-  "totalScans": 565,
+  "totalRuns": 12,
+  "totalScans": 596,
   "firstScanAt": "2026-12-27T16:53:19.842Z",
-  "lastScanAt": "2026-12-30T11:00:44.112Z",
-  "profitableScans": 4,
+  "lastScanAt": "2026-12-30T18:24:03.936Z",
+  "profitableScans": 5,
   "bestHit": {
-    "netProfitUsd": 0.0787,
-    "grossProfitUsd": 0.0829,
-    "pair": "cNGN/USDT",
-    "route": "Borrow cNGN -> Sell Textile",
+    "netProfitUsd": 0.1124,
+    "grossProfitUsd": 0.1166,
+    "pair": "CELO/USDT",
+    "route": "Borrow CELO -> Sell Textile",
     "sliceUsd": 200,
-    "ts": "2026-12-28T08:15:07.225Z"
+    "ts": "2026-12-30T18:20:49.124Z"
   },
   "recentWindows": [
+    {
+      "finishedAt": "2026-12-30T18:24:12.394Z",
+      "scans": 31,
+      "profitableHits": 1,
+      "bestNetUsd": 0.1124,
+      "bestPair": "CELO/USDT"
+    },
     {
       "finishedAt": "2026-12-30T11:00:51.261Z",
       "scans": 31,
