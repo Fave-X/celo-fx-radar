@@ -6,10 +6,10 @@
 
 | Metric | Value |
 | :--- | :--- |
-| Total scans completed | 657 |
-| Total cloud runs | 14 |
+| Total scans completed | 689 |
+| Total cloud runs | 15 |
 | First check (UTC) | 2026-12-27T16:53:19.842Z |
-| Latest check (UTC) | 2026-12-31T04:03:33.109Z |
+| Latest check (UTC) | 2026-12-31T12:04:02.047Z |
 | Real profitable windows found | 6 |
 | Best net profit seen so far | $0.1124 (CELO/USDT, $200, 2026-12-30T18:20:49.124Z) |
 
@@ -17,6 +17,7 @@
 
 | Finished (UTC) | Scans | Profitable Hits | Best Net Profit |
 | :--- | :-: | :-: | :--- |
+| 2026-12-31T12:04:02.099Z | 32 | 0 | $-0.0051 (cNGN/USDT) |
 | 2026-12-31T04:03:40.536Z | 30 | 1 | $0.0150 (CELO/USDT) |
 | 2026-12-30T23:50:37.394Z | 31 | 0 | $0.0089 (CELO/USDT) |
 | 2026-12-30T18:24:12.394Z | 31 | 1 | $0.1124 (CELO/USDT) |
@@ -26,7 +27,6 @@
 | 2026-12-29T17:51:03.784Z | 30 | 0 | $-0.0052 (wARS/USDT) |
 | 2026-12-29T10:01:05.016Z | 31 | 0 | $0.0105 (cNGN/USDT) |
 | 2026-12-29T02:33:38.458Z | 77 | 1 | $0.0278 (cNGN/USDT) |
-| 2026-12-28T19:20:08.990Z | 80 | 2 | $0.0206 (wARS/USDT) |
 
 ## Latest Real Profitable Hits
 
