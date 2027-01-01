@@ -1,8 +1,8 @@
 {
-  "totalRuns": 17,
-  "totalScans": 751,
+  "totalRuns": 18,
+  "totalScans": 782,
   "firstScanAt": "2026-12-27T16:53:19.842Z",
-  "lastScanAt": "2027-01-01T01:03:25.264Z",
+  "lastScanAt": "2027-01-01T08:00:34.318Z",
   "profitableScans": 6,
   "bestHit": {
     "netProfitUsd": 0.1124,
@@ -13,6 +13,13 @@
     "ts": "2026-12-30T18:20:49.124Z"
   },
   "recentWindows": [
+    {
+      "finishedAt": "2027-01-01T08:00:38.309Z",
+      "scans": 31,
+      "profitableHits": 0,
+      "bestNetUsd": 0.0048,
+      "bestPair": "CELO/USDT"
+    },
     {
       "finishedAt": "2027-01-01T01:03:32.006Z",
       "scans": 31,
