@@ -6,17 +6,18 @@
 
 | Metric | Value |
 | :--- | :--- |
-| Total scans completed | 782 |
-| Total cloud runs | 18 |
+| Total scans completed | 813 |
+| Total cloud runs | 19 |
 | First check (UTC) | 2026-12-27T16:53:19.842Z |
-| Latest check (UTC) | 2027-01-01T08:00:34.318Z |
-| Real profitable windows found | 6 |
+| Latest check (UTC) | 2027-01-01T16:29:33.199Z |
+| Real profitable windows found | 7 |
 | Best net profit seen so far | $0.1124 (CELO/USDT, $200, 2026-12-30T18:20:49.124Z) |
 
 ## Recent Cloud Runs
 
 | Finished (UTC) | Scans | Profitable Hits | Best Net Profit |
 | :--- | :-: | :-: | :--- |
+| 2027-01-01T16:29:33.239Z | 31 | 1 | $0.0412 (CELO/USDT) |
 | 2027-01-01T08:00:38.309Z | 31 | 0 | $0.0048 (CELO/USDT) |
 | 2027-01-01T01:03:32.006Z | 31 | 0 | $-0.0402 (CELO/USDT) |
 | 2026-12-31T19:38:24.669Z | 31 | 0 | $-0.0059 (cNGN/USDT) |
@@ -26,12 +27,12 @@
 | 2026-12-30T18:24:12.394Z | 31 | 1 | $0.1124 (CELO/USDT) |
 | 2026-12-30T11:00:51.261Z | 31 | 0 | $0.0028 (CELO/USDT) |
 | 2026-12-30T03:24:09.554Z | 31 | 0 | $-0.0010 (wARS/USDT) |
-| 2026-12-29T23:01:35.531Z | 31 | 0 | $0.0017 (wARS/USDT) |
 
 ## Latest Real Profitable Hits
 
 | Time (UTC) | Pair | Slice | Route | Est. Net Profit |
 | :--- | :--- | :--- | :--- | :--- |
+| 2027-01-01T16:21:12.914Z | CELO/USDT | $100 | Borrow CELO -> Sell Textile | $0.0412 |
 | 2026-12-31T04:00:09.970Z | CELO/USDT | $50 | Borrow CELO -> Sell Textile | $0.0150 |
 | 2026-12-30T18:20:49.124Z | CELO/USDT | $200 | Borrow CELO -> Sell Textile | $0.1124 |
 | 2026-12-29T02:33:05.355Z | cNGN/USDT | $200 | Borrow USDT -> Buy cNGN on Textile | $0.0278 |

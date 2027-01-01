@@ -4,3 +4,4 @@
 {"ts":"2026-12-29T02:33:05.355Z","source":"textile","pair":"cNGN/USDT","route":"Borrow USDT -> Buy cNGN on Textile","sliceUsd":200,"grossProfitUsd":0.0322,"netProfitUsd":0.0278,"status":"PROFITABLE"}
 {"ts":"2026-12-30T18:20:49.124Z","source":"textile","pair":"CELO/USDT","route":"Borrow CELO -> Sell Textile","sliceUsd":200,"grossProfitUsd":0.1166,"netProfitUsd":0.1124,"status":"PROFITABLE"}
 {"ts":"2026-12-31T04:00:09.970Z","source":"textile","pair":"CELO/USDT","route":"Borrow CELO -> Sell Textile","sliceUsd":50,"grossProfitUsd":0.0194,"netProfitUsd":0.015,"status":"PROFITABLE"}
+{"ts":"2027-01-01T16:21:12.914Z","source":"textile","pair":"CELO/USDT","route":"Borrow CELO -> Sell Textile","sliceUsd":100,"grossProfitUsd":0.0455,"netProfitUsd":0.0412,"status":"PROFITABLE"}
