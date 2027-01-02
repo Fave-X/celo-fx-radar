@@ -1,8 +1,8 @@
 {
-  "totalRuns": 21,
-  "totalScans": 875,
+  "totalRuns": 22,
+  "totalScans": 907,
   "firstScanAt": "2026-12-27T16:53:19.842Z",
-  "lastScanAt": "2027-01-02T02:58:04.891Z",
+  "lastScanAt": "2027-01-02T10:02:03.077Z",
   "profitableScans": 7,
   "bestHit": {
     "netProfitUsd": 0.1124,
@@ -13,6 +13,13 @@
     "ts": "2026-12-30T18:20:49.124Z"
   },
   "recentWindows": [
+    {
+      "finishedAt": "2027-01-02T10:02:03.114Z",
+      "scans": 32,
+      "profitableHits": 0,
+      "bestNetUsd": -0.0138,
+      "bestPair": "cNGN/USDT"
+    },
     {
       "finishedAt": "2027-01-02T02:58:13.967Z",
       "scans": 31,
